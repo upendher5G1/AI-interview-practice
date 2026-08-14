@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Resume Analysis{% endblock %}
+{% block content %}
+<h2 class="mb-4">{{ resume.original_filename }}</h2>
+
+{% if analysis %}
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Resume Score</h6>
+                    <h2>{{ analysis.score }}/100</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">ATS Score</h6>
+                    <h2>{{ analysis.ats_score }}/100</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Keyword Score</h6>
+                    <h2>{{ analysis.keyword_score }}/100</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-success">Strengths</h5>
+                    <ul>
+                        {% for item in analysis.strengths %}<li>{{ item }}</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-danger">Weaknesses</h5>
+                    <ul>
+                        {% for item in analysis.weaknesses %}<li>{{ item }}</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Recommendations</h5>
+                    <ul>
+                        {% for item in analysis.recommendations %}<li>{{ item }}</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Detected Skills</h5>
+                    {% for skill in analysis.detected_skills %}
+                        <span class="badge bg-info text-dark me-1">{{ skill }}</span>
+                    {% empty %}
+                        <p class="text-muted">None detected.</p>
+                    {% endfor %}
+                    <h6 class="mt-3">Missing Keywords</h6>
+                    {% for kw in analysis.missing_keywords %}
+                        <span class="badge bg-warning text-dark me-1">{{ kw }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <p class="text-muted">This resume hasn't been analyzed yet.</p>
+{% endif %}
+{% endblock %}

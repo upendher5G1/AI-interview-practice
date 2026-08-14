@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Certificate Verification{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        {% if certificate %}
+            <div class="card shadow-sm border-success">
+                <div class="card-body p-4 text-center">
+                    <h3 class="text-success mb-3">✓ Valid Certificate</h3>
+                    <h4>{{ certificate.candidate_name }}</h4>
+                    <p class="text-muted mb-1">{{ certificate.get_job_role_display }} — {{ certificate.get_interview_type_display }}</p>
+                    <p class="mb-1">Overall Score: <strong>{{ certificate.overall_score|floatformat:1 }}/10</strong></p>
+                    <p class="text-muted">Issued {{ certificate.issued_at|date:"F d, Y" }}</p>
+                    <p class="text-muted small mt-3">Verification ID: {{ certificate.verification_id }}</p>
+                </div>
+            </div>
+        {% else %}
+            <div class="card shadow-sm border-danger">
+                <div class="card-body p-4 text-center">
+                    <h3 class="text-danger mb-3">✗ Certificate Not Found</h3>
+                    <p class="text-muted">No certificate matches this verification ID. It may be invalid or revoked.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

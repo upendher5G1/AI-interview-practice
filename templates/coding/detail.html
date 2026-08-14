@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ problem.title }}{% endblock %}
+{% block content %}
+<h2>{{ problem.title }} <span class="badge bg-secondary">{{ problem.get_category_display }}</span></h2>
+<p>{{ problem.statement }}</p>
+<p><strong>Example Input:</strong> <code>{{ problem.example_input }}</code><br>
+<strong>Example Output:</strong> <code>{{ problem.example_output }}</code></p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.code }}
+    <button type="submit" class="btn btn-primary mt-3">Run & Submit</button>
+</form>
+
+{% if last_submission %}
+    <div class="mt-4 alert {% if last_submission.passed %}alert-success{% else %}alert-danger{% endif %}">
+        <strong>{% if last_submission.passed %}All test cases passed!{% else %}Some test cases failed.{% endif %}</strong>
+    </div>
+    <table class="table">
+        <thead><tr><th>Input</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead>
+        <tbody>
+        {% for case in last_submission.result.cases %}
+            <tr>
+                <td><code>{{ case.input }}</code></td>
+                <td><code>{{ case.expected }}</code></td>
+                <td><code>{{ case.actual }}</code></td>
+                <td>{% if case.passed %}<span class="text-success">Pass</span>{% else %}<span class="text-danger">Fail{% if case.error %}: {{ case.error }}{% endif %}</span>{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Mock Interview{% endblock %}
+{% block content %}
+<h2 class="mb-1">{{ session.get_job_role_display }} — {{ session.get_interview_type_display }}</h2>
+<p class="text-muted">{{ session.get_difficulty_display }} · {{ session.get_experience_level_display }}</p>
+
+{% for iq in answered_questions %}
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <p class="fw-bold mb-2">Q: {{ iq.question_text }}</p>
+            <p class="mb-2">{{ iq.answer.answer_text }}</p>
+            <span class="badge bg-primary">Score: {{ iq.answer.score }}/10</span>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <h6 class="text-success">What was good</h6>
+                    <ul>{% for item in iq.answer.what_was_good %}<li>{{ item }}</li>{% endfor %}</ul>
+                    <h6 class="text-danger">What was wrong</h6>
+                    <ul>{% for item in iq.answer.what_was_wrong %}<li>{{ item }}</li>{% endfor %}</ul>
+                </div>
+                <div class="col-md-6">
+                    <h6>What was missing</h6>
+                    <ul>{% for item in iq.answer.what_was_missing %}<li>{{ item }}</li>{% endfor %}</ul>
+                    <h6>Better Answer</h6>
+                    <p class="text-muted">{{ iq.answer.improved_answer }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+
+{% if current_question %}
+    <div class="card shadow-sm border-primary">
+        <div class="card-body">
+            <h5 class="card-title">Q{{ current_question.order }}: {{ current_question.question_text }}</h5>
+            <form method="post" action="{% url 'interviews:submit_answer' session.pk %}">
+                {% csrf_token %}
+                {{ answer_form.answer_text }}
+                <button type="submit" class="btn btn-primary mt-3">Submit Answer</button>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-success">
+        Interview complete! Overall score: <strong>{{ session.overall_score }}/10</strong>
+    </div>
+    <a href="{% url 'interviews:download_certificate' session.pk %}" class="btn btn-success">Download Certificate</a>
+    <a href="{% url 'interviews:list' %}" class="btn btn-outline-primary">Back to Sessions</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Coding Practice{% endblock %}
+{% block content %}
+<h2 class="mb-4">Coding Practice</h2>
+
+<div class="btn-group mb-4">
+    <a href="?" class="btn btn-outline-primary {% if not selected_category %}active{% endif %}">All</a>
+    {% for value, label in categories %}
+        <a href="?category={{ value }}" class="btn btn-outline-primary {% if selected_category == value %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+<div class="list-group">
+    {% for problem in problems %}
+        <a href="{% url 'coding:detail' problem.slug %}" class="list-group-item list-group-item-action d-flex justify-content-between">
+            <span>{{ problem.title }}</span>
+            <span class="badge bg-secondary">{{ problem.get_category_display }}</span>
+        </a>
+    {% empty %}
+        <p class="text-muted">No problems found.</p>
+    {% endfor %}
+</div>
+{% endblock %}

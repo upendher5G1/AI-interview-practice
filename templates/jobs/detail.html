@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Job Match Detail{% endblock %}
+{% block content %}
+<h2 class="mb-1">{{ match.job_description.title|default:"Job Match" }}</h2>
+<p class="text-muted">vs {{ match.resume.original_filename }}</p>
+
+<div class="card text-center shadow-sm mb-4">
+    <div class="card-body">
+        <h6 class="text-muted">Job Match</h6>
+        <h1>{{ match.match_percentage }}%</h1>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title text-success">Matching Skills</h5>
+                {% for s in match.matching_skills %}<span class="badge bg-success me-1 mb-1">{{ s }}</span>{% empty %}<p class="text-muted">None found.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title text-danger">Missing Skills</h5>
+                {% for s in match.missing_skills %}<span class="badge bg-danger me-1 mb-1">{{ s }}</span>{% empty %}<p class="text-muted">None — great match!</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Priority to Learn</h5>
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6 class="text-danger">High</h6>
+                        <ul>{% for s in match.priority_high %}<li>{{ s }}</li>{% endfor %}</ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-warning">Medium</h6>
+                        <ul>{% for s in match.priority_medium %}<li>{{ s }}</li>{% endfor %}</ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-secondary">Low</h6>
+                        <ul>{% for s in match.priority_low %}<li>{{ s }}</li>{% endfor %}</ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Resume Improvements</h5>
+                <ul>{% for item in match.resume_improvements %}<li>{{ item }}</li>{% endfor %}</ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Interview Topics to Prepare</h5>
+                <ul>{% for item in match.interview_topics %}<li>{{ item }}</li>{% endfor %}</ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

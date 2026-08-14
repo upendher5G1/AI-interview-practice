@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Job Matches{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>My Job Matches</h2>
+    <a href="{% url 'jobs:analyze' %}" class="btn btn-primary">Analyze New Job</a>
+</div>
+
+{% if matches %}
+    <div class="list-group">
+        {% for match in matches %}
+            <a href="{% url 'jobs:detail' match.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ match.job_description.title|default:"Untitled role" }}</strong>
+                    <div class="text-muted small">vs {{ match.resume.original_filename }} — {{ match.matched_at|date:"M d, Y" }}</div>
+                </div>
+                <span class="badge bg-primary rounded-pill">{{ match.match_percentage }}%</span>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted">No job matches yet.</p>
+{% endif %}
+{% endblock %}

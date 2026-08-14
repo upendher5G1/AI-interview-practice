@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: interviewprep
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput"
+    startCommand: "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: USE_POSTGRES
+        value: "True"
+      - key: DB_NAME
+        fromDatabase:
+          name: interviewprep-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: interviewprep-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: interviewprep-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: interviewprep-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: interviewprep-db
+          property: port
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "True"
+      - key: DJANGO_SESSION_COOKIE_SECURE
+        value: "True"
+      - key: DJANGO_CSRF_COOKIE_SECURE
+        value: "True"
+
+databases:
+  - name: interviewprep-db
+    plan: free

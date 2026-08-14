@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Projects{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>My Projects</h2>
+    <a href="{% url 'projects:add' %}" class="btn btn-primary">Add Project</a>
+</div>
+
+{% if projects %}
+    <div class="row g-3">
+        {% for project in projects %}
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><a href="{% url 'projects:detail' project.pk %}">{{ project.name }}</a></h5>
+                        <p class="card-text text-muted">{{ project.description|truncatewords:20 }}</p>
+                        {% for tech in project.technologies_list %}<span class="badge bg-info text-dark me-1">{{ tech }}</span>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted">No projects added yet.</p>
+{% endif %}
+{% endblock %}

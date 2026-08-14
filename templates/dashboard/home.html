@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Welcome, {{ user.username }}</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Resume Score</h6>
+                <h3>{% if resume_score is not None %}{{ resume_score }}/100{% else %}—{% endif %}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">ATS Score</h6>
+                <h3>{% if ats_score is not None %}{{ ats_score }}/100{% else %}—{% endif %}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Interview Readiness</h6>
+                <h3>{% if interview_readiness is not None %}{{ interview_readiness }}/10{% else %}—{% endif %}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Job Match</h6>
+                <h3>{% if latest_job_match %}{{ latest_job_match.match_percentage }}%{% else %}—{% endif %}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Questions Practiced</h6>
+                <h3>{{ questions_practiced }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Mock Interviews Completed</h6>
+                <h3>{{ mock_interviews_completed }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Coding Problems Passed</h6>
+                <h3>{{ coding_passed_count }} / {{ coding_submissions_count }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Weak Areas</h5>
+                {% if weak_areas %}
+                    <ul>{% for area in weak_areas %}<li>{{ area }}</li>{% endfor %}</ul>
+                {% else %}
+                    <p class="text-muted">Complete a mock interview to see weak areas.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Recommended</h5>
+                {% if recommendations %}
+                    <ol>{% for r in recommendations %}<li>{{ r }}</li>{% endfor %}</ol>
+                {% else %}
+                    <p class="text-muted">Upload a resume to get personalized recommendations.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Recent Activity</h5>
+                {% if recent_activity %}
+                    <ul>{% for item in recent_activity %}<li>{{ item }}</li>{% endfor %}</ul>
+                {% else %}
+                    <p class="text-muted">No activity yet — upload a resume or start practicing!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

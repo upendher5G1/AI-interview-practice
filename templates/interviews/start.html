@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Start Mock Interview{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="card-title mb-4">Start a Mock Interview</h3>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100">Start Interview</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

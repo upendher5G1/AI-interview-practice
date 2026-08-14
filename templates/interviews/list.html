@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Interview Sessions{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>My Interview Sessions</h2>
+    <a href="{% url 'interviews:start' %}" class="btn btn-primary">Start New Interview</a>
+</div>
+
+{% if sessions %}
+    <div class="list-group">
+        {% for session in sessions %}
+            <a href="{% url 'interviews:session' session.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ session.get_job_role_display }} — {{ session.get_interview_type_display }}</strong>
+                    <div class="text-muted small">{{ session.started_at|date:"M d, Y" }} · {{ session.get_status_display }}</div>
+                </div>
+                {% if session.overall_score %}
+                    <span class="badge bg-primary rounded-pill">{{ session.overall_score }}/10</span>
+                {% endif %}
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted">No interview sessions yet.</p>
+{% endif %}
+{% endblock %}

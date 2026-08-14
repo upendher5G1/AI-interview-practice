@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Job Description Analyzer{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="card-title mb-4">Job Description Analyzer</h3>
+                {% if form.resume.field.queryset.exists %}
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors|striptags }}</div>
+                        {% endif %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.resume.id_for_label }}">{{ form.resume.label }}</label>
+                            {{ form.resume }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.title.id_for_label }}">Job Title (optional)</label>
+                            {{ form.title }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.raw_text.id_for_label }}">Job Description</label>
+                            {{ form.raw_text }}
+                            {% if form.raw_text.errors %}
+                                <div class="text-danger small">{{ form.raw_text.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Analyze Match</button>
+                    </form>
+                {% else %}
+                    <p class="text-muted">Upload a resume first before running a job match.</p>
+                    <a href="{% url 'resumes:upload' %}" class="btn btn-primary">Upload Resume</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

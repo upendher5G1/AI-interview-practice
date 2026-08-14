@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My Resumes{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>My Resumes</h2>
+    <a href="{% url 'resumes:upload' %}" class="btn btn-primary">Upload New Resume</a>
+</div>
+
+{% if resumes %}
+    <div class="list-group">
+        {% for resume in resumes %}
+            <a href="{% url 'resumes:detail' resume.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ resume.original_filename }}</strong>
+                    <div class="text-muted small">Uploaded {{ resume.uploaded_at|date:"M d, Y" }}</div>
+                </div>
+                {% if resume.analysis %}
+                    <span class="badge bg-primary rounded-pill">{{ resume.analysis.score }}/100</span>
+                {% else %}
+                    <span class="badge bg-secondary rounded-pill">Not analyzed</span>
+                {% endif %}
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted">You haven't uploaded any resumes yet.</p>
+{% endif %}
+{% endblock %}
