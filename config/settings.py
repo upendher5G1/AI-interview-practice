@@ -5,6 +5,8 @@ Django settings for the AI Interview Preparation & Resume Review project.
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,9 +28,15 @@ def env_list(name, default=""):
 # ---------------------------------------------------------------------------
 # Core
 # ---------------------------------------------------------------------------
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-CHANGE-ME-IN-PRODUCTION")
 DEBUG = env_bool("DJANGO_DEBUG", default=True)
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-local-development-only")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+if not DEBUG:
+    if SECRET_KEY == "django-insecure-local-development-only" or len(SECRET_KEY) < 40:
+        raise ImproperlyConfigured("Set DJANGO_SECRET_KEY to a unique random value of at least 40 characters in production.")
+    if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
+        raise ImproperlyConfigured("Set DJANGO_ALLOWED_HOSTS to explicit production hostnames.")
 
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 
@@ -191,6 +199,7 @@ CODE_EXECUTION_MAX_OUTPUT_CHARS = int(os.environ.get("CODE_EXECUTION_MAX_OUTPUT_
 # Security hardening (env-driven so dev stays convenient, prod stays strict)
 # ---------------------------------------------------------------------------
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", default=False)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = env_bool("DJANGO_SESSION_COOKIE_SECURE", default=False)
 CSRF_COOKIE_SECURE = env_bool("DJANGO_CSRF_COOKIE_SECURE", default=False)
 SECURE_BROWSER_XSS_FILTER = True
@@ -208,6 +217,16 @@ SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "0")) if not SEC
 SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_SSL_REDIRECT
 SECURE_HSTS_PRELOAD = SECURE_SSL_REDIRECT
 SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+SECURE_CROSS_ORIGIN_RESOURCE_POLICY = "same-origin"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# The in-process Python runner is a teaching convenience, not a hostile-code
+# isolation boundary. It is enabled automatically for local development only.
+# Production must use a separately isolated execution service/container.
+CODE_EXECUTION_ENABLED = env_bool("CODE_EXECUTION_ENABLED", default=DEBUG)
+CODE_EXECUTION_MAX_SOURCE_CHARS = int(os.environ.get("CODE_EXECUTION_MAX_SOURCE_CHARS", "20000"))
+CODE_EXECUTION_MAX_STDIN_CHARS = int(os.environ.get("CODE_EXECUTION_MAX_STDIN_CHARS", "10000"))
 
 # Uploaded files are never treated as directly executable, and Django's
 # FileSystemStorage refuses to overwrite — combined with the content-sniffing
@@ -229,6 +248,11 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {"anon": "30/hour", "user": "300/hour"},
 }
 
 if "rest_framework.authtoken" not in INSTALLED_APPS:

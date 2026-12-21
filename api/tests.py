@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
@@ -26,6 +26,12 @@ class APITestBase(TestCase):
 
 
 class AuthTests(APITestBase):
+    def test_session_logout_endpoint(self):
+        response = self.client.post("/api/v1/auth/logout/", {}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["success"])
+        self.assertTrue(response.data["data"]["logged_out"])
+
     def test_unauthenticated_request_rejected(self):
         client = APIClient()  # no credentials
         response = client.get("/api/v1/questions/")
@@ -139,6 +145,7 @@ class InterviewAPITests(APITestBase):
         self.assertEqual(response.status_code, 404)
 
 
+@override_settings(CODE_EXECUTION_ENABLED=True)
 class CodingAPITests(APITestBase):
     def setUp(self):
         super().setUp()

@@ -92,6 +92,21 @@ def run_code(code, stdin_text=""):
     ordinary code errors (syntax errors, exceptions, timeouts) — those
     are reported in the result instead.
     """
+    if not getattr(settings, "CODE_EXECUTION_ENABLED", getattr(settings, "DEBUG", False)):
+        return CodeExecutionResult(
+            security_error=(
+                "Code execution is disabled on this deployment. Configure a dedicated, "
+                "isolated code-runner service before enabling public submissions."
+            )
+        )
+
+    max_source = getattr(settings, "CODE_EXECUTION_MAX_SOURCE_CHARS", 20000)
+    max_stdin = getattr(settings, "CODE_EXECUTION_MAX_STDIN_CHARS", 10000)
+    if not isinstance(code, str) or len(code) > max_source:
+        return CodeExecutionResult(security_error=f"Source code must be at most {max_source} characters.")
+    if not isinstance(stdin_text, str) or len(stdin_text) > max_stdin:
+        return CodeExecutionResult(security_error=f"Input must be at most {max_stdin} characters.")
+
     try:
         _static_check(code)
     except CodeSecurityError as exc:

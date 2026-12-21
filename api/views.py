@@ -1,3 +1,4 @@
+from django.contrib.auth import logout
 from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -294,3 +295,12 @@ class DashboardSummaryView(APIView):
             "recent_activity": ctx["recent_activity"],
         }
         return envelope(data)
+
+
+class SessionLogoutAPIView(APIView):
+    """End the current browser session. CSRF protection remains enabled."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        logout(request)
+        return envelope({"logged_out": True})

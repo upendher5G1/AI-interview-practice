@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import CodingProblem, CodingSubmission
@@ -46,7 +46,20 @@ class StaticCheckTests(TestCase):
             _static_check("def f(:\n  pass")
 
 
+@override_settings(CODE_EXECUTION_ENABLED=True)
 class SandboxExecutionTests(TestCase):
+    @override_settings(CODE_EXECUTION_ENABLED=False)
+    def test_execution_is_disabled_when_deployment_is_not_isolated(self):
+        result = run_code("print('hello')")
+        self.assertFalse(result.ok)
+        self.assertIn("disabled", result.security_error.lower())
+
+    @override_settings(CODE_EXECUTION_ENABLED=True, CODE_EXECUTION_MAX_SOURCE_CHARS=10)
+    def test_rejects_oversized_source(self):
+        result = run_code("print('this is too long')")
+        self.assertFalse(result.ok)
+        self.assertIn("characters", result.security_error)
+
     def test_runs_simple_code(self):
         result = run_code("n = int(input())\nprint(n * 2)", stdin_text="5")
         self.assertEqual(result.stdout.strip(), "10")
@@ -101,6 +114,7 @@ class SeedCommandTests(TestCase):
         self.assertEqual(first, CodingProblem.objects.count())
 
 
+@override_settings(CODE_EXECUTION_ENABLED=True)
 class CodingProblemViewTests(TestCase):
     def setUp(self):
         call_command("seed_coding_problems")

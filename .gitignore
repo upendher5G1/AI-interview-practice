@@ -11,3 +11,13 @@ venv/
 .DS_Store
 *.log
 .env.*.local
+
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+# Build outputs and uploaded user data
+/static/frontend/
+/staticfiles/
+/media/
+/frontend/dist/
+/frontend/node_modules/

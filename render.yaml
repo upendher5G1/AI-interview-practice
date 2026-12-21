@@ -1,10 +1,8 @@
 services:
   - type: web
     name: interviewprep
-    runtime: python
+    runtime: docker
     plan: free
-    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput"
-    startCommand: "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
     envVars:
       - key: DJANGO_SECRET_KEY
         generateValue: true
@@ -44,6 +42,8 @@ services:
         value: "True"
       - key: DJANGO_CSRF_COOKIE_SECURE
         value: "True"
+      - key: CODE_EXECUTION_ENABLED
+        value: "False"
 
 databases:
   - name: interviewprep-db

@@ -28,6 +28,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build React frontend
+        run: |
+          npm install --prefix frontend
+          npm run build --prefix frontend
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -39,8 +49,10 @@ jobs:
 
       - name: Run migrations
         env:
-          DJANGO_SECRET_KEY: ci-test-secret-key
+          DJANGO_SECRET_KEY: ci-test-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOPQRSTUVWXYZ
           DJANGO_DEBUG: "False"
+          DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,example.com"
+          DJANGO_CSRF_TRUSTED_ORIGINS: "https://example.com"
           USE_POSTGRES: "True"
           DB_NAME: interviewprep
           DB_USER: interviewprep
@@ -51,8 +63,10 @@ jobs:
 
       - name: Run test suite
         env:
-          DJANGO_SECRET_KEY: ci-test-secret-key
+          DJANGO_SECRET_KEY: ci-test-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOPQRSTUVWXYZ
           DJANGO_DEBUG: "False"
+          DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,example.com"
+          DJANGO_CSRF_TRUSTED_ORIGINS: "https://example.com"
           USE_POSTGRES: "True"
           DB_NAME: interviewprep
           DB_USER: interviewprep
@@ -66,8 +80,10 @@ jobs:
 
       - name: Django deployment checklist
         env:
-          DJANGO_SECRET_KEY: ci-test-secret-key
+          DJANGO_SECRET_KEY: ci-test-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOPQRSTUVWXYZ
           DJANGO_DEBUG: "False"
+          DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,example.com"
+          DJANGO_CSRF_TRUSTED_ORIGINS: "https://example.com"
           DJANGO_SECURE_SSL_REDIRECT: "True"
           DJANGO_SESSION_COOKIE_SECURE: "True"
           DJANGO_CSRF_COOKIE_SECURE: "True"

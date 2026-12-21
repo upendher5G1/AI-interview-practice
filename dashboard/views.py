@@ -1,6 +1,11 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Avg
 from django.views.generic import TemplateView
+from django.http import HttpResponse
+from django.views.decorators.csrf import ensure_csrf_cookie
 
 from coding.models import CodingSubmission
 from interviews.models import InterviewSession
@@ -92,3 +97,12 @@ class DashboardHomeView(LoginRequiredMixin, TemplateView):
 
         activity.sort(key=lambda item: item[0], reverse=True)
         return [text for _, text in activity[:5]]
+
+
+@ensure_csrf_cookie
+def frontend_app(request):
+    """Serve the compiled React app when present; keep the legacy dashboard as a dev fallback."""
+    index_file = Path(settings.BASE_DIR) / "static" / "frontend" / "index.html"
+    if not index_file.exists():
+        return DashboardHomeView.as_view()(request)
+    return HttpResponse(index_file.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8")

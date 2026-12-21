@@ -17,7 +17,13 @@ class InterviewType(models.TextChoices):
     MIXED = "mixed", "Mixed"
 
 
+class JobCategory(models.TextChoices):
+    IT = "it", "IT"
+    NON_IT = "non_it", "Non-IT"
+
+
 class JobRole(models.TextChoices):
+    # IT roles
     PYTHON_DEVELOPER = "python_developer", "Python Developer"
     DJANGO_DEVELOPER = "django_developer", "Django Developer"
     BACKEND_DEVELOPER = "backend_developer", "Backend Developer"
@@ -25,6 +31,34 @@ class JobRole(models.TextChoices):
     SOFTWARE_DEVELOPER = "software_developer", "Software Developer"
     JAVA_DEVELOPER = "java_developer", "Java Developer"
     DATA_ANALYST = "data_analyst", "Data Analyst"
+    FRONTEND_DEVELOPER = "frontend_developer", "Frontend Developer"
+    DEVOPS_ENGINEER = "devops_engineer", "DevOps Engineer"
+    QA_ENGINEER = "qa_engineer", "QA Engineer"
+    DATA_SCIENTIST = "data_scientist", "Data Scientist"
+    # Non-IT roles
+    HR_EXECUTIVE = "hr_executive", "HR Executive"
+    SALES_EXECUTIVE = "sales_executive", "Sales Executive"
+    MARKETING_EXECUTIVE = "marketing_executive", "Marketing Executive"
+    CUSTOMER_SUPPORT = "customer_support", "Customer Support"
+    BUSINESS_ANALYST = "business_analyst", "Business Analyst"
+    FINANCE_EXECUTIVE = "finance_executive", "Finance Executive"
+    OPERATIONS_EXECUTIVE = "operations_executive", "Operations Executive"
+
+
+IT_JOB_ROLES = {
+    JobRole.PYTHON_DEVELOPER, JobRole.DJANGO_DEVELOPER,
+    JobRole.BACKEND_DEVELOPER, JobRole.FULL_STACK_DEVELOPER,
+    JobRole.SOFTWARE_DEVELOPER, JobRole.JAVA_DEVELOPER,
+    JobRole.DATA_ANALYST, JobRole.FRONTEND_DEVELOPER,
+    JobRole.DEVOPS_ENGINEER, JobRole.QA_ENGINEER,
+    JobRole.DATA_SCIENTIST,
+}
+NON_IT_JOB_ROLES = {
+    JobRole.HR_EXECUTIVE, JobRole.SALES_EXECUTIVE,
+    JobRole.MARKETING_EXECUTIVE, JobRole.CUSTOMER_SUPPORT,
+    JobRole.BUSINESS_ANALYST, JobRole.FINANCE_EXECUTIVE,
+    JobRole.OPERATIONS_EXECUTIVE,
+}
 
 
 class Category(models.Model):

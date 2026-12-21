@@ -19,6 +19,7 @@ class CodingProblemDetailSerializer(serializers.ModelSerializer):
 
 
 class CodingSubmissionSerializer(serializers.ModelSerializer):
+    code = serializers.CharField(max_length=20000, trim_whitespace=False)
     problem_title = serializers.CharField(source="problem.title", read_only=True)
 
     class Meta:

@@ -1,9 +1,6 @@
 # AI Interview Preparation & Resume Review
 
-A production-oriented Django web application that helps freshers and job seekers
-prepare for Python / Django / Backend / Full Stack Developer interviews: resume
-review with ATS scoring, job-description matching, AI-driven mock interviews,
-a coding practice sandbox, and project-based interview question generation.
+An interview preparation platform for freshers and job seekers. The existing Django application provides resume review, job matching, question practice, coding practice, and project-based interview preparation. The new InterviewPro foundation adds a structured five-round assessment flow for IT and Non-IT roles.
 
 ## Features
 
@@ -11,7 +8,8 @@ a coding practice sandbox, and project-based interview question generation.
 - **Dashboard**: resume score, ATS score, interview readiness, weak areas, recommendations, recent activity
 - **Resume Review**: PDF/DOCX upload, text extraction, AI-backed scoring and feedback
 - **Job Description Analyzer**: paste a JD, get match %, skill gaps prioritized high/medium/low
-- **AI Interview Prep**: configurable mock interviews by role/experience/difficulty/type
+- **AI Interview Prep (legacy flow)**: configurable single-session mock interviews by role/experience/difficulty/type
+- **InterviewPro five-round foundation**: mandatory resume, IT/Non-IT category, multiple role selection, five sequential rounds, 70% default pass mark, round locking, and unlimited failed-round retry records
 - **Mock Interview**: question-by-question flow with per-answer AI evaluation and an improved example answer
 - **Coding Practice**: beginner/intermediate/advanced problems, sandboxed Python execution
 - **Project Interview Prep**: add your own projects, generate project-specific interview questions
@@ -27,7 +25,7 @@ so the app is fully demoable out of the box.
 
 - **Backend**: Python 3.11+, Django, Django REST Framework, Django ORM
 - **Database**: PostgreSQL (production) / SQLite (local dev)
-- **Frontend**: HTML5, Bootstrap 5, vanilla JS
+- **Frontend**: React + Vite + Tailwind CSS scaffold (legacy Django templates remain available)
 - **AI**: Anthropic Claude API (via `ai/services/ai_service.py`)
 - **Deployment**: Gunicorn, WhiteNoise, Docker, Render, Railway
 
@@ -39,7 +37,7 @@ accounts/          Custom User + Profile, auth flows
 questions/          Category / Topic / Question bank
 resumes/           Resume upload, extraction, validators
 jobs/               Job description + match models/views
-interviews/        Mock interview session flow
+interviews/        Legacy sessions + five-round program/progression models
 coding/             Coding problems + sandboxed execution
 projects/           User projects + project-based questions
 dashboard/          Aggregated analytics
@@ -49,7 +47,8 @@ ai/
                      interview_generator.py, answer_evaluator.py,
                      project_question_generator.py
   prompts/          Reusable, structured-JSON prompt templates
-templates/          One directory per app, plus base.html
+templates/          Existing Django template UI
+frontend/           React + Vite + Tailwind frontend scaffold
 static/             Static assets
 ```
 
@@ -60,6 +59,8 @@ User (accounts) ──1:1── Profile
 User ──1:N── Resume ──1:1── ResumeAnalysis
 User ──1:N── JobDescription ──1:N── JobMatch ──N:1── Resume
 User ──1:N── InterviewSession ──1:N── InterviewQuestion ──1:1── InterviewAnswer
+User ──1:N── InterviewProgram ──1:N── InterviewRoundAttempt (five ordered rounds; retries retained)
+InterviewProgram ──N:1── Resume (required; owner-scoped)
                                               └N:1→ Question (bank, optional)
 User ──1:N── CodingSubmission ──N:1── CodingProblem
 User ──1:N── Project ──1:N── ProjectQuestion
@@ -74,7 +75,8 @@ Category ──1:N── Topic ──1:N── Question
 | `/questions/` | browse/filter the question bank |
 | `/resumes/` | upload, list, analysis detail |
 | `/jobs/` | JD analyzer, match list/detail |
-| `/interviews/` | start/list mock interview sessions, live session view |
+| `/interviews/` | legacy single-session interview pages |
+| `/api/v1/interviews/programs/` | five-round interview programs and progression API |
 | `/coding/` | problem list/detail, editor, submissions |
 | `/projects/` | project CRUD, generated questions |
 | `/api/v1/` | full REST API (see below) |
@@ -91,7 +93,10 @@ All endpoints require `Authorization: Token <key>` and return
 | GET/POST | `/resumes/` | List own resumes / upload + analyze a new one |
 | GET | `/resumes/{id}/` | Resume detail with analysis |
 | GET/POST | `/jobs/matches/` | List own matches / run a new JD match |
-| GET/POST | `/interviews/sessions/` | List own sessions / start a new one |
+| GET/POST | `/interviews/programs/` | List own five-round programs / create one (requires owned resume and selected roles) |
+| POST | `/interviews/programs/{id}/rounds/{round_id}/start/` | Start the currently unlocked round |
+| POST | `/interviews/programs/{id}/rounds/{round_id}/retry/` | Create a fresh attempt after a failed round (unlimited retries) |
+| GET/POST | `/interviews/sessions/` | Legacy single-session interviews / start a session |
 | POST | `/interviews/sessions/{id}/answer/` | Submit an answer, get evaluation + next question |
 | GET | `/coding/problems/` | List coding problems |
 | GET/POST | `/coding/submissions/` | List own submissions / submit code |
@@ -160,7 +165,9 @@ uses a built-in heuristic fallback — the app is fully usable either way.
 python manage.py runserver
 ```
 
-Visit `http://127.0.0.1:8000`.
+Visit `http://127.0.0.1:8000` for the existing Django app or `http://127.0.0.1:5173` for the React foundation preview.
+
+For the React frontend outside Docker: `cd frontend`, `npm install`, then `npm run dev`. The Vite proxy forwards `/api` requests to Django at `http://127.0.0.1:8000`.
 
 ## Testing
 
@@ -168,8 +175,7 @@ Visit `http://127.0.0.1:8000`.
 python manage.py test accounts questions resumes jobs interviews coding projects dashboard api
 ```
 
-106 tests covering models, validators, sandboxed code execution security,
-AI service fallbacks, ownership/IDOR protection, and the full REST API.
+The test suite covers models, validators, sandboxed code execution security, AI service fallbacks, ownership/IDOR protection, the legacy REST API, and the new five-round progression rules. Run it locally after installing the requirements.
 
 ## Deployment
 
@@ -186,7 +192,7 @@ Postgres plugin and set the `DB_*` / `ANTHROPIC_API_KEY` environment variables.
 ```bash
 docker compose up --build
 ```
-Runs the app plus a local Postgres instance. See `Dockerfile` for a
+Runs Django, React/Vite, and a local Postgres instance. See `Dockerfile` for a
 standalone production image (Gunicorn, non-root user, migrations on start).
 
 ### Manual / any host
@@ -228,3 +234,106 @@ checklist against Postgres on every push/PR to `main`.
 - Richer coding-problem test generation (property-based tests)
 - Resume-vs-JD diff view with inline highlighting
 - Team/cohort mode for bootcamps
+
+## Phase 2 — AI interview engine
+
+See [`docs/PHASE2_AI_ENGINE.md`](docs/PHASE2_AI_ENGINE.md) for the five-round question-generation and answer-evaluation API, question-count defaults, fallback behavior, and current scope boundaries. Set `ANTHROPIC_API_KEY` in your local `.env` to enable live AI; without it, the local question bank and heuristic evaluator keep the workflow usable.
+
+## Phase 3 — Candidate workspace
+
+The React + Vite frontend now provides a candidate workspace connected to the existing `/api/v1/` endpoints:
+
+- Dashboard metrics and recent interview programs.
+- Create a five-round program with IT / Non-IT category, multiple roles, experience, difficulty, and a required PDF/DOCX resume.
+- View round progression, attempt history, locked rounds, pass/fail scores, and unlimited retries.
+- Answer generated questions, request browser speech playback, and dictate answers where the browser supports Web Speech recognition.
+- Review per-answer evaluation feedback and the final five-round report; print or save it from the browser.
+- Browse coding problems, edit Python solutions, submit them to the existing test-case runner, and review submission history.
+
+### Run the React workspace locally
+
+Start Django in one terminal:
+
+```bash
+python manage.py migrate
+python manage.py runserver
+```
+
+Start the frontend in another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. The Vite development proxy forwards `/api`, `/accounts`, and `/media` to Django on `http://127.0.0.1:8000`. Sign in through the Account link if the API reports an expired session, then return to the dashboard and refresh.
+
+Set `VITE_API_PROXY_TARGET` if Django runs on a different host or port. For a separate production frontend origin, configure Django's CSRF trusted origins and an appropriate authenticated deployment strategy; this development proxy is not a production hosting configuration.
+
+**Voice note:** voice input and question playback use browser-native Web Speech APIs. Availability and language accuracy depend on the browser and operating system. No live video avatar, telephony, or real-time WebRTC interviewer is included in this phase.
+
+**Code-execution security note:** the UI calls the repository's existing Python test-case runner. Its current static checks and subprocess limits are useful for local practice but are not a hardened multi-tenant hostile-code sandbox. Do not expose it publicly without container/OS-level isolation, resource quotas, network denial, and operational monitoring.
+
+---
+
+## Phase 4 — production hardening and deployment
+
+Phase 4 connects the compiled React application to the Django production entry point, adds deployment checks, and makes the local Python code runner opt-in outside development.
+
+### Run locally with Docker Compose
+
+```bash
+docker compose up --build
+```
+
+- React development UI: `http://localhost:5173`
+- Django API and legacy pages: `http://localhost:8000`
+- PostgreSQL: `localhost:5432`
+
+The Compose credentials and Django secret are development-only. Do not expose this Compose setup directly to the public internet.
+
+### Production Docker deployment
+
+The Dockerfile builds the React/Vite app, copies the compiled assets into Django static files, installs Python dependencies, and starts Gunicorn after migrations and `collectstatic`.
+
+Set these environment variables in the hosting provider:
+
+```env
+DJANGO_DEBUG=False
+DJANGO_SECRET_KEY=<unique-random-secret-at-least-40-characters>
+DJANGO_ALLOWED_HOSTS=<your-domain>
+DJANGO_CSRF_TRUSTED_ORIGINS=https://<your-domain>
+DJANGO_SECURE_SSL_REDIRECT=True
+DJANGO_SESSION_COOKIE_SECURE=True
+DJANGO_CSRF_COOKIE_SECURE=True
+USE_POSTGRES=True
+DB_NAME=<database-name>
+DB_USER=<database-user>
+DB_PASSWORD=<database-password>
+DB_HOST=<database-host>
+DB_PORT=5432
+CODE_EXECUTION_ENABLED=False
+```
+
+Never commit `.env`, production credentials, database dumps, uploaded resumes, or API keys. Use the host's secret/environment-variable manager.
+
+### Security and deployment limitations
+
+- The in-process Python runner is a practice-only convenience protected by static checks and resource limits; those checks are **not** a security boundary against hostile code. It is disabled by default when `DJANGO_DEBUG=False`. Keep it disabled in public deployments until a dedicated isolated execution service/container is implemented and reviewed.
+- Resume files currently use Django's local filesystem storage. A production deployment must attach persistent storage or configure private object storage (with access-controlled downloads and retention/deletion policies). Ephemeral container filesystems can lose uploaded resumes on redeploy/restart.
+- Configure a real transactional email provider before enabling password-reset workflows for external users. The console email backend is intended for local development.
+- Configure backups, monitoring, database connection limits, and an appropriate paid/persistent database plan before production use.
+- The current voice experience uses browser speech APIs; it is not a real-time WebRTC interviewer or avatar.
+
+### Verification commands
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test accounts questions resumes jobs interviews coding projects dashboard api --verbosity 2
+python manage.py check --deploy
+cd frontend && npm install && npm run build
+```
+
+`check --deploy` is expected to report configuration warnings if you run it without the HTTPS/host/security environment variables shown above. CI runs the React build, Django tests against PostgreSQL, and the deployment checklist.
