@@ -8,9 +8,51 @@ const ROUND_META = [
   { key: 'hr', title: 'HR', range: '10–25 questions', desc: 'Communication and workplace situations' },
   { key: 'manager', title: 'Manager', range: '10–20 questions', desc: 'Ownership, decisions and collaboration' },
 ]
-const IT_ROLES = ['python', 'django', 'backend', 'full_stack', 'software', 'java', 'data_analyst']
-const NON_IT_ROLES = ['sales', 'marketing', 'human_resources', 'finance', 'operations', 'customer_support']
-const ROLE_LABELS = { python: 'Python Developer', django: 'Django Developer', backend: 'Backend Developer', full_stack: 'Full Stack Developer', software: 'Software Engineer', java: 'Java Developer', data_analyst: 'Data Analyst', sales: 'Sales', marketing: 'Marketing', human_resources: 'Human Resources', finance: 'Finance', operations: 'Operations', customer_support: 'Customer Support' }
+
+const IT_ROLES = [
+  'python_developer',
+  'django_developer',
+  'backend_developer',
+  'full_stack_developer',
+  'software_developer',
+  'java_developer',
+  'data_analyst',
+  'frontend_developer',
+  'devops_engineer',
+  'qa_engineer',
+  'data_scientist',
+]
+
+const NON_IT_ROLES = [
+  'hr_executive',
+  'sales_executive',
+  'marketing_executive',
+  'customer_support',
+  'business_analyst',
+  'finance_executive',
+  'operations_executive',
+]
+
+const ROLE_LABELS = {
+  python_developer: 'Python Developer',
+  django_developer: 'Django Developer',
+  backend_developer: 'Backend Developer',
+  full_stack_developer: 'Full Stack Developer',
+  software_developer: 'Software Developer',
+  java_developer: 'Java Developer',
+  data_analyst: 'Data Analyst',
+  frontend_developer: 'Frontend Developer',
+  devops_engineer: 'DevOps Engineer',
+  qa_engineer: 'QA Engineer',
+  data_scientist: 'Data Scientist',
+  hr_executive: 'HR Executive',
+  sales_executive: 'Sales Executive',
+  marketing_executive: 'Marketing Executive',
+  customer_support: 'Customer Support',
+  business_analyst: 'Business Analyst',
+  finance_executive: 'Finance Executive',
+  operations_executive: 'Operations Executive',
+}
 
 function unwrapList(value) { return Array.isArray(value) ? value : value?.results || [] }
 function pretty(value = '') { return String(value).replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase()) }
