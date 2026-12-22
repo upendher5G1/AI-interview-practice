@@ -83,7 +83,7 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [resumeFile, setResumeFile] = useState(null)
   const [jobCategory, setJobCategory] = useState('it')
-  const [roles, setRoles] = useState(['python', 'full_stack'])
+  const [roles, setRoles] = useState(['python_developer','full_stack_developer',])
   const [experience, setExperience] = useState('fresher')
   const [difficulty, setDifficulty] = useState('medium')
   const [resumeId, setResumeId] = useState('')
